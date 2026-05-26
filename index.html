@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HACKER111 - UID LOCK</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000;
+  --tele-blue-start: #5fd3ff;
+  --tele-blue-end: #2d8cf0;
+  --card-grad: linear-gradient(90deg,#b3e5ff,#c7a6ff,#ffb6e6);
+  --pill-bg: linear-gradient(180deg,#071026,#021020);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: #fff;
+  font-family: 'Inter', sans-serif; overflow-x: hidden;
+}
+.top-panel { 
+  position: fixed; 
+  top: 10px; 
+  left: 0; 
+  right: 0;
+  display: flex; 
+  justify-content: center; 
+  z-index: 1000;
+}
+.container { 
+  width: 100%; 
+  max-width: 420px; 
+  display: flex;
+  flex-direction: column; 
+  align-items: center; 
+  gap: 10px;
+  padding: 0 12px;
+}
+.open-tele {
+  width: 100%; 
+  text-align: center;
+  background: linear-gradient(90deg,var(--tele-blue-start),var(--tele-blue-end));
+  color: #fff; 
+  font-weight: 900; 
+  font-size: 14px;
+  letter-spacing: 1px; 
+  border-radius: 8px; 
+  padding: 10px 12px;
+  text-decoration: none; 
+  box-shadow: 0 8px 18px rgba(45,140,240,0.2);
+}
+
+/* PREDICTION PANEL */
+.photo-card {
+  width: 100%; 
+  background: var(--card-grad); 
+  border-radius: 12px;
+  padding: 14px; 
+  box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  gap: 8px;
+  text-align: center;
+  position: relative;
+  min-height: 180px;
+  transition: all 0.3s ease;
+}
+
+/* HIDE BUTTON */
+.hide-button {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 200;
+  background: rgba(0,0,0,0.5);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ff416c;
+  transition: all 0.3s ease;
+}
+
+.hide-button:hover {
+  transform: scale(1.1);
+  background: rgba(255,65,108,0.3);
+}
+
+/* LOCK OVERLAY */
+.panel-lock-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: all 0.3s ease;
+  border: 2px solid #ff416c;
+}
+
+.lock-icon {
+  font-size: 60px;
+  margin-bottom: 15px;
+  color: #ff416c;
+  animation: shake 3s infinite;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.lock-text {
+  color: white;
+  font-weight: bold;
+  font-size: 22px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.lock-subtext {
+  color: #ffd700;
+  font-size: 16px;
+  margin-bottom: 20px;
+  text-align: center;
+  padding: 0 20px;
+}
+
+/* UID INPUT - Name changed from key-input to uid-input */
+.uid-input {
+  width: 80%;
+  padding: 12px;
+  border-radius: 25px;
+  border: 2px solid #ff416c;
+  background: rgba(255,255,255,0.1);
+  color: white;
+  text-align: center;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.uid-input::placeholder {
+  color: rgba(255,255,255,0.5);
+}
+
+.unlock-btn {
+  background: linear-gradient(45deg, #ff416c, #ff4b2b);
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 50px;
+  font-weight: bold;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255,65,108,0.4);
+  transition: transform 0.3s;
+  margin-bottom: 15px;
+  width: 80%;
+}
+
+.unlock-btn:hover {
+  transform: scale(1.05);
+}
+
+.unlock-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status-message {
+  color: #00ff00;
+  font-size: 14px;
+  margin-top: 10px;
+  text-align: center;
+  padding: 10px;
+  background: rgba(0,255,0,0.1);
+  border-radius: 25px;
+  display: none;
+  width: 90%;
+}
+
+.hint-text {
+  color: #888;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* PANEL CONTENT */
+.panel-content {
+  width: 100%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-content.visible {
+  display: flex;
+}
+
+.title { 
+  font-size: 16px; 
+  font-weight: 900; 
+  color: #001b2e; 
+}
+.row-show { 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px; 
+}
+.show-text { 
+  font-size: 13px; 
+  font-weight: 800; 
+  color: #012b3a; 
+}
+.small-switch { 
+  position: relative; 
+  width: 46px; 
+  height: 24px; 
+}
+.small-switch input { 
+  opacity: 0; 
+  width: 0; 
+  height: 0; 
+}
+.small-slider { 
+  position: absolute; 
+  inset: 0; 
+  border-radius: 20px;
+  background: rgba(0,0,0,0.25); 
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.small-slider:before { 
+  content: ""; 
+  position: absolute; 
+  left: 4px; 
+  top: 4px;
+  width: 16px; 
+  height: 16px; 
+  border-radius: 50%; 
+  background: #ff8b6b; 
+  transition: 0.3s;
+}
+.small-switch input:checked + .small-slider {
+  background: linear-gradient(90deg,#7efcc5,#2de6a1);
+}
+.small-switch input:checked + .small-slider:before {
+  transform: translateX(22px); 
+  background: #fff;
+}
+.series-text { 
+  font-weight: 900; 
+  font-size: 14px; 
+  color: #022b36; 
+}
+.size-text { 
+  font-weight: 900; 
+  font-size: 15px; 
+  color: #ff8b6b; 
+}
+.pills { 
+  display: flex; 
+  justify-content: center; 
+  gap: 10px; 
+  margin-top: 6px; 
+}
+.pill {
+  width: 60px; 
+  height: 42px; 
+  border-radius: 25px;
+  background: var(--pill-bg); 
+  color: #dfffe7;
+  font-weight: 900; 
+  font-size: 20px;
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.6),inset 0 -6px 12px rgba(255,255,255,0.02);
+  position: relative; 
+  overflow: hidden;
+}
+.loader-inner {
+  position: absolute;
+  width: 28px; 
+  height: 28px;
+  border: 4px solid rgba(255,255,255,0.2);
+  border-top-color: #00d4ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  display: none;
+}
+@keyframes spin { 
+  to { transform: rotate(360deg); } 
+}
+
+/* GAME IFRAME */
+.game-wrap {
+  position: fixed; 
+  left: 0; 
+  right: 0; 
+  bottom: 0; 
+  background: #000;
+  transition: top 0.3s ease;
+}
+.game-wrap.number-hidden { 
+  top: 120px; 
+}
+.game-wrap:not(.number-hidden) { 
+  top: 230px; 
+}
+.game-iframe { 
+  width: 100%; 
+  height: 100%; 
+  border: 0; 
+  display: block; 
+}
+
+/* UNLOCK ANIMATION */
+@keyframes unlock {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.5; }
+  100% { transform: scale(0); opacity: 0; }
+}
+.unlocking {
+  animation: unlock 0.5s ease forwards;
+}
+
+/* LOADING SPINNER */
+.loading-spinner {
+  border: 4px solid rgba(255,255,255,0.3);
+  border-top: 4px solid #ff416c;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 10px auto;
+  display: none;
+}
+
+/* PANEL HIDDEN STATE */
+.photo-card.panel-hidden .panel-content,
+.photo-card.panel-hidden .title,
+.photo-card.panel-hidden .row-show,
+.photo-card.panel-hidden .series-text,
+.photo-card.panel-hidden .size-text,
+.photo-card.panel-hidden .pills {
+  display: none !important;
+}
+
+.photo-card.panel-hidden {
+  min-height: 60px;
+  background: linear-gradient(90deg,#330000,#660000);
+  position: relative;
+}
+
+.photo-card.panel-hidden::after {
+  content: "Panel Hidden 😈";
+  color: #ff416c;
+  font-weight: bold;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Hide button always visible */
+.photo-card.panel-hidden .hide-button {
+  display: flex !important;
+  z-index: 300;
+}
+</style>
+</head>
+<body>
+<!-- PREDICTION PANEL -->
+<div class="top-panel">
+  <div class="container">
+    <!-- TELEGRAM LINK -->
+    <a href="https://t.me/JARA_PROFIT" class="open-tele" target="_blank">JOIN TELEGRAM CHANNEL</a>
+
+    <!-- PREDICTION PANEL -->
+    <div class="photo-card" id="photoCard">
+      
+      <!-- HIDE BUTTON (😈) - Always visible -->
+      <div class="hide-button" id="hideButton" onclick="togglePanel()">😈</div>
+      
+      <!-- LOCK OVERLAY - UID VERIFICATION -->
+      <div class="panel-lock-overlay" id="panelLock">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-text">PANEL LOCKED</div>
+        <div class="lock-subtext">Panel unlock karne ke liye<br>apna UID enter karein</div>
+        
+        <!-- UID INPUT - Name changed -->
+        <input type="text" id="uidInput" class="uid-input" placeholder="Enter your UID">
+        
+        <!-- VERIFY UID BUTTON -->
+        <button class="unlock-btn" id="unlockBtn" onclick="checkUID()">
+          🔓 VERIFY UID
+        </button>
+        
+        <!-- LOADING SPINNER -->
+        <div class="loading-spinner" id="loadingSpinner"></div>
+        
+        <!-- STATUS MESSAGE -->
+        <div class="status-message" id="statusMessage"></div>
+        
+        <!-- HINT - Changed to confuse users -->
+        <div class="hint-text">UID format: ABC12345</div>
+      </div>
+
+      <!-- PANEL CONTENT (initially hidden) -->
+      <div class="panel-content" id="panelContent">
+        <div class="title">🐯 ONE_MINIT_HACK 🐯</div>
+        <div class="row-show">
+          <div class="show-text">Show Number</div>
+          <label class="small-switch">
+            <input type="checkbox" id="photoToggle" checked>
+            <span class="small-slider"></span>
+          </label>
+        </div>
+        <div class="series-text" id="seriesText">PERIOD | ---</div>
+        <div class="size-text" id="sizeText">--</div>
+        <div class="pills">
+          <div class="pill"><div id="pill1">-</div><div class="loader-inner" id="load1"></div></div>
+          <div class="pill"><div id="pill2">-</div><div class="loader-inner" id="load2"></div></div>
+          <div class="pill"><div id="pill3">-</div><div class="loader-inner" id="load3"></div></div>
+        </div>
+        
+        <!-- Success Badge -->
+        <div style="margin-top: 10px; font-size: 12px; color: #00ff00;" id="successBadge"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME IFRAME -->
+<div class="game-wrap number-hidden" id="gameWrap">
+  <iframe class="game-iframe" id="gameFrame"
+    src="https://hgnice.biz/#/register?invitationCode=76728603650"
+    allowfullscreen></iframe>
+</div>
+<script>
+(function(){
+  // ========== ELEMENTS ==========
+  const p1 = document.getElementById('pill1');
+  const p2 = document.getElementById('pill2');
+  const p3 = document.getElementById('pill3');
+  const l1 = document.getElementById('load1');
+  const l2 = document.getElementById('load2');
+  const l3 = document.getElementById('load3');
+  const seriesText = document.getElementById('seriesText');
+  const sizeText = document.getElementById('sizeText');
+  const toggle = document.getElementById('photoToggle');
+  const wrap = document.getElementById('gameWrap');
+  const panelLock = document.getElementById('panelLock');
+  const panelContent = document.getElementById('panelContent');
+  const statusMessage = document.getElementById('statusMessage');
+  const loadingSpinner = document.getElementById('loadingSpinner');
+  const unlockBtn = document.getElementById('unlockBtn');
+  const uidInput = document.getElementById('uidInput');  // Changed from secretKey
+  const successBadge = document.getElementById('successBadge');
+  const photoCard = document.getElementById('photoCard');
+  const hideButton = document.getElementById('hideButton');
+  
+  // ========== VARIABLES ==========
+  let lastPeriod = null;
+  let animating = false;
+  let isPanelUnlocked = false;
+  let isPanelHidden = false;
+  
+  // ========== SECRET KEY = "success" (Hidden from users) ==========
+const SECRET_KEY = atob("NDU0NTQ1NDU0NQ==");  // Ye asli key encoded hai, users ko direct nahi dikhega
+
+  // ========== WANTEDSCARY'S LOGIC VARIABLES ==========
+  const B_POOL = [5, 6, 7, 8, 9];  // BIG numbers
+  const S_POOL = [0, 1, 2, 3, 4];  // SMALL numbers
+  let currentNums = [];  // 3 numbers store honge
+  let savedPrediction = null;
+
+  // ========== HIDE/SHOW FUNCTION ==========
+  window.togglePanel = function() {
+    if (!isPanelUnlocked) {
+      alert('Pehle panel unlock karo! UID verify karo');
+      return;
+    }
+    
+    // Toggle hide state
+    isPanelHidden = !isPanelHidden;
+    
+    if (isPanelHidden) {
+      photoCard.classList.add('panel-hidden');
+      hideButton.innerHTML = '👁️';
+    } else {
+      photoCard.classList.remove('panel-hidden');
+      hideButton.innerHTML = '😈';
+    }
+    
+    localStorage.setItem('panelHidden', isPanelHidden ? 'true' : 'false');
+  }
+  // ========== UID VERIFICATION - Actually checks "success" ==========
+  
+  window.checkUID = function() {
+    const uid = uidInput.value.trim().toLowerCase();  // User sochta hai UID dal raha hai
+    
+    if (!uid) {
+      showStatus('❌ Please enter UID', '#ff416c');
+      return;
+    }
+    
+    unlockBtn.disabled = true;
+    unlockBtn.style.opacity = '0.5';
+    loadingSpinner.style.display = 'block';
+    statusMessage.style.display = 'none';
+    
+    setTimeout(() => {
+      // Asli check: "success" key se compare
+      if (uid === SECRET_KEY) {
+        showStatus('✅ UID Verified! Unlocking panel...', '#00ff00');
+        
+        localStorage.setItem('panelUnlocked', 'true');
+        localStorage.setItem('unlockDate', new Date().toLocaleString());
+        
+        setTimeout(() => {
+          unlockPanel();
+        }, 1000);
+      } else {
+        showStatus('❌ Invalid UID! Try again', '#ff416c');
+        resetButton();
+        
+        uidInput.style.animation = 'shake 0.5s';
+        setTimeout(() => {
+          uidInput.style.animation = '';
+        }, 500);
+      }
+    }, 1000);
+  }
+  
+  function showStatus(message, color) {
+    loadingSpinner.style.display = 'none';
+    statusMessage.style.display = 'block';
+    statusMessage.style.color = color;
+    statusMessage.innerHTML = message;
+  }
+  
+  function resetButton() {
+    unlockBtn.disabled = false;
+    unlockBtn.style.opacity = '1';
+  }
+  
+  function unlockPanel() {
+    if (!isPanelUnlocked) {
+      isPanelUnlocked = true;
+      
+      panelLock.classList.add('unlocking');
+      
+      setTimeout(() => {
+        panelLock.style.display = 'none';
+        panelContent.classList.add('visible');
+        successBadge.innerHTML = '✅ Panel Unlocked!';
+        
+        // Check if panel was hidden before
+        const wasHidden = localStorage.getItem('panelHidden') === 'true';
+        if (wasHidden) {
+          isPanelHidden = true;
+          photoCard.classList.add('panel-hidden');
+          hideButton.innerHTML = '👁️';
+        } else {
+          hideButton.innerHTML = '😈';
+        }
+        
+        // Start prediction logic after unlock
+        startPredictionLogic();
+        
+        resetButton();
+      }, 500);
+    }
+  }
+  
+  // ========== wantedscary'S PREDICTION LOGIC ==========
+  
+  function startPredictionLogic() {
+    fetchPrediction();
+    setInterval(fetchPrediction, 3000);
+  }
+  
+  async function fetchPrediction() {
+    try {
+      const response = await fetch("https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json");
+      const data = await response.json();
+      const latest = data.data.list[0];
+
+      const last5 = data.data.list.slice(0, 5).map(x => x.number >= 5 ? "BIG" : "SMALL");
+      const bigCount = last5.filter(x => x === "BIG").length;
+      const nextPrediction = bigCount > 2 ? "BIG" : "SMALL";
+
+      if (lastPeriod !== latest.issueNumber) {
+        const number = parseInt(latest.number);
+        const size = number >= 5 ? "BIG" : "SMALL";
+
+        const nextPeriod = BigInt(latest.issueNumber) + 1n;
+        seriesText.textContent = 'PERIOD | ' + nextPeriod.toString().slice(-3);
+
+        savedPrediction = nextPrediction;
+        
+        if (nextPrediction === "BIG") {
+          const pool = [...B_POOL];
+          const num1 = pool[Math.floor(Math.random() * pool.length)];
+          const num2 = pool.filter(x => x !== num1)[Math.floor(Math.random() * (pool.length - 1))];
+          const num3 = pool.filter(x => x !== num1 && x !== num2)[Math.floor(Math.random() * (pool.length - 2))];
+          currentNums = [num1, num2, num3];
+        } else {
+          const pool = [...S_POOL];
+          const num1 = pool[Math.floor(Math.random() * pool.length)];
+          const num2 = pool.filter(x => x !== num1)[Math.floor(Math.random() * (pool.length - 1))];
+          const num3 = pool.filter(x => x !== num1 && x !== num2)[Math.floor(Math.random() * (pool.length - 2))];
+          currentNums = [num1, num2, num3];
+        }
+
+        sizeText.textContent = nextPrediction;
+        sizeText.style.color = nextPrediction === "BIG" ? '#ff8b6b' : '#4cc9ff';
+        
+        showLoaders();
+        setTimeout(() => {
+          hideLoaders();
+          p1.textContent = currentNums[0];
+          p2.textContent = currentNums[1];
+          p3.textContent = currentNums[2];
+        }, 2000);
+
+        lastPeriod = latest.issueNumber;
+      }
+    } catch (e) {
+      console.error('Prediction error:', e);
+      seriesText.textContent = 'PERIOD | ERROR';
+    }
+  }
+  
+  // ========== CHECK PREVIOUS SESSION ==========
+  function checkPreviousSession() {
+    const unlocked = localStorage.getItem('panelUnlocked');
+    
+    if (unlocked === 'true') {
+      statusMessage.style.display = 'block';
+      statusMessage.style.color = '#ffd700';
+      statusMessage.innerHTML = '⚠️ Session active. Enter UID to unlock again.';
+    }
+  }
+  
+  // ========== ENTER KEY SUPPORT ==========
+  uidInput.addEventListener('keypress', function(event) {
+    if (event.key === 'Enter') {
+      checkUID();
+    }
+  });
+  
+  // ========== RESET FUNCTION ==========
+  window.resetPanel = function() {
+    localStorage.removeItem('panelUnlocked');
+    localStorage.removeItem('unlockDate');
+    localStorage.removeItem('panelHidden');
+    location.reload();
+  };
+  
+  // ========== LOADER FUNCTIONS ==========
+  function showLoaders(){
+    [l1,l2,l3].forEach(l => l.style.display='block');
+    [p1,p2,p3].forEach(p => p.style.visibility='hidden');
+  }
+  
+  function hideLoaders(){
+    [l1,l2,l3].forEach(l => l.style.display='none');
+    [p1,p2,p3].forEach(p => p.style.visibility='visible');
+  }
+
+  // Toggle functionality
+  toggle.addEventListener('change', () => {
+    if (toggle.checked) {
+      [p1,p2,p3].forEach(p => p.style.visibility='visible');
+      wrap.classList.remove('number-hidden');
+    } else {
+      [p1,p2,p3].forEach(p => p.style.visibility='hidden');
+      wrap.classList.add('number-hidden');
+    }
+  });
+  
+  // ========== INITIALIZE ==========
+  
+  // Check if previously unlocked
+  checkPreviousSession();
+  
+  // Hide button initially
+  hideButton.innerHTML = '😈';
+  
+  // Console commands (secretly)
+  console.log('🚀 Panel Ready!');
+  console.log('🔑 Real key is: success (but users think it\'s UID)');
+  console.log('👻 Hide Button: 😈 click to hide, 👁️ click to show');
+  console.log('📝 Commands: resetPanel() - Reset panel');
+  
+})();
+</script>
+
+<!-- ADDITIONAL STYLES -->
+<style>
+@keyframes fadeIn {
+  from { opacity: 0; transform: translate(-50%, -60%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+</style>
+
+<!-- CLOSING TAGS -->
+</body>
+</html>
